@@ -1,0 +1,2 @@
+import {Router} from 'express';import {prisma} from '../config/db.js';import {authenticate,allow,requireOrg} from '../middleware/auth.js';import {asyncHandler} from '../utils/errors.js';
+const r=Router();r.use(authenticate,allow('ADMIN_ORGANISATION','ARCHIVISTE'),requireOrg);r.get('/',asyncHandler(async(req,res)=>res.json(await prisma.auditLog.findMany({where:{organizationId:req.user.organizationId},include:{user:{select:{firstName:true,lastName:true,email:true}}},orderBy:{createdAt:'desc'},take:200}))));export default r;

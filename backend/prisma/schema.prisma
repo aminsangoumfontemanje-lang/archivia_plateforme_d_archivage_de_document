@@ -1,0 +1,177 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  ADMIN_PLATEFORME
+  ADMIN_ORGANISATION
+  ARCHIVISTE
+  LECTEUR
+}
+
+enum RegistrationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum DocumentStatus {
+  ACTIVE
+  ARCHIVED
+  DELETED
+}
+
+enum DocumentVisibility {
+  PRIVATE
+  SHARED_WITH_ARCHIVIST
+  PUBLIC
+}
+
+enum Operation {
+  LOGIN
+  LOGOUT
+  UPLOAD
+  VIEW
+  DOWNLOAD
+  ARCHIVE
+  RESTORE
+  DELETE
+  CREATE_USER
+  UPDATE_USER
+  CREATE_CATEGORY
+  UPDATE_CATEGORY
+  DELETE_CATEGORY
+  CREATE_ORGANIZATION
+  APPROVE_USER
+  REJECT_USER
+  ADD_ORGANIZATION_MEMBER
+}
+
+model Organization {
+  id             String   @id @default(uuid()) @db.Uuid
+  name           String
+  slug           String   @unique
+  invitationCode String?  @unique
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+
+  users      User[]
+  members    OrganizationMember[]
+  categories Category[]
+  documents  Document[]
+  logs       AuditLog[]
+}
+
+model OrganizationMember {
+  id String @id @default(uuid()) @db.Uuid
+
+  organizationId String       @db.Uuid
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  email     String
+  firstName String
+  lastName  String
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  @@unique([organizationId, email])
+  @@index([organizationId, isActive])
+}
+
+model User {
+  id String @id @default(uuid()) @db.Uuid
+
+  organizationId String?      @db.Uuid
+  organization   Organization? @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+
+  email        String @unique
+  passwordHash String
+  firstName    String
+  lastName     String
+  role         Role
+
+  registrationStatus RegistrationStatus @default(APPROVED)
+  isActive           Boolean            @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  uploadedDocuments Document[] @relation("Uploader")
+  logs              AuditLog[]
+
+  @@index([organizationId, role])
+  @@index([organizationId, registrationStatus])
+}
+
+model Category {
+  id String @id @default(uuid()) @db.Uuid
+
+  organizationId String       @db.Uuid
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  name         String
+  description  String?
+  retentionDays Int?
+  createdAt    DateTime @default(now())
+
+  documents Document[]
+
+  @@unique([organizationId, name])
+}
+
+model Document {
+  id String @id @default(uuid()) @db.Uuid
+
+  organizationId String       @db.Uuid
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  categoryId String?   @db.Uuid
+  category   Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+
+  uploaderId String @db.Uuid
+  uploader   User   @relation("Uploader", fields: [uploaderId], references: [id], onDelete: Restrict)
+
+  originalName String
+  storedName   String @unique
+  mimeType     String
+  sizeBytes    BigInt
+  sha256       String
+
+  status     DocumentStatus     @default(ACTIVE)
+  visibility DocumentVisibility @default(PRIVATE)
+
+  description   String?
+  retentionUntil DateTime?
+  archivedAt    DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([organizationId, status, createdAt])
+  @@index([organizationId, sha256])
+}
+
+model AuditLog {
+  id String @id @default(uuid()) @db.Uuid
+
+  organizationId String?      @db.Uuid
+  organization   Organization? @relation(fields: [organizationId], references: [id], onDelete: SetNull)
+
+  userId String? @db.Uuid
+  user   User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  operation Operation
+  entityType String
+  entityId   String?
+  details    Json?
+  ipAddress  String?
+
+  createdAt DateTime @default(now())
+
+  @@index([organizationId, createdAt])
+}
