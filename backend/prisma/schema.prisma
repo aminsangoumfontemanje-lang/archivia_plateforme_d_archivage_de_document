@@ -20,16 +20,16 @@ enum RegistrationStatus {
   REJECTED
 }
 
+enum Visibility {
+  PRIVATE
+  PENDING
+  PUBLIC
+}
+
 enum DocumentStatus {
   ACTIVE
   ARCHIVED
   DELETED
-}
-
-enum DocumentVisibility {
-  PRIVATE
-  SHARED_WITH_ARCHIVIST
-  PUBLIC
 }
 
 enum Operation {
@@ -50,33 +50,37 @@ enum Operation {
   APPROVE_USER
   REJECT_USER
   ADD_ORGANIZATION_MEMBER
+  SUBMIT
+  PUBLISH
+  CLASSIFY
+  UPDATE_ORGANIZATION
 }
 
 model Organization {
-  id             String   @id @default(uuid()) @db.Uuid
-  name           String
-  slug           String   @unique
-  invitationCode String?  @unique
-  isActive       Boolean  @default(true)
-  createdAt      DateTime @default(now())
+  id String @id @default(uuid()) @db.Uuid
+  name String
+  slug String @unique
+  invitationCode String? @unique
+  isActive Boolean @default(true)
+  createdAt DateTime @default(now())
 
-  users      User[]
-  members    OrganizationMember[]
+  users User[]
+  members OrganizationMember[]
   categories Category[]
-  documents  Document[]
-  logs       AuditLog[]
+  documents Document[]
+  logs AuditLog[]
 }
 
 model OrganizationMember {
   id String @id @default(uuid()) @db.Uuid
 
-  organizationId String       @db.Uuid
-  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  organizationId String @db.Uuid
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
-  email     String
+  email String
   firstName String
-  lastName  String
-  isActive  Boolean  @default(true)
+  lastName String
+  isActive Boolean @default(true)
   createdAt DateTime @default(now())
 
   @@unique([organizationId, email])
@@ -86,23 +90,23 @@ model OrganizationMember {
 model User {
   id String @id @default(uuid()) @db.Uuid
 
-  organizationId String?      @db.Uuid
-  organization   Organization? @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  organizationId String? @db.Uuid
+  organization Organization? @relation(fields: [organizationId], references: [id], onDelete: Restrict)
 
-  email        String @unique
+  email String @unique
   passwordHash String
-  firstName    String
-  lastName     String
-  role         Role
+  firstName String
+  lastName String
+  role Role
 
   registrationStatus RegistrationStatus @default(APPROVED)
-  isActive           Boolean            @default(true)
+  isActive Boolean @default(true)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   uploadedDocuments Document[] @relation("Uploader")
-  logs              AuditLog[]
+  logs AuditLog[]
 
   @@index([organizationId, role])
   @@index([organizationId, registrationStatus])
@@ -110,14 +114,13 @@ model User {
 
 model Category {
   id String @id @default(uuid()) @db.Uuid
+  organizationId String @db.Uuid
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
-  organizationId String       @db.Uuid
-  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-
-  name         String
-  description  String?
+  name String
+  description String?
   retentionDays Int?
-  createdAt    DateTime @default(now())
+  createdAt DateTime @default(now())
 
   documents Document[]
 
@@ -127,27 +130,28 @@ model Category {
 model Document {
   id String @id @default(uuid()) @db.Uuid
 
-  organizationId String       @db.Uuid
-  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  organizationId String @db.Uuid
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
-  categoryId String?   @db.Uuid
-  category   Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  categoryId String? @db.Uuid
+  category Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
 
   uploaderId String @db.Uuid
-  uploader   User   @relation("Uploader", fields: [uploaderId], references: [id], onDelete: Restrict)
+  uploader User @relation("Uploader", fields: [uploaderId], references: [id], onDelete: Restrict)
 
   originalName String
-  storedName   String @unique
-  mimeType     String
-  sizeBytes    BigInt
-  sha256       String
+  storedName String @unique
+  mimeType String
+  sizeBytes BigInt
+  sha256 String
 
-  status     DocumentStatus     @default(ACTIVE)
-  visibility DocumentVisibility @default(PRIVATE)
-
-  description   String?
+  status DocumentStatus @default(ACTIVE)
+  description String?
+  visibility Visibility @default(PRIVATE)
+  version Int @default(1)
+  versionGroupId String? @db.Uuid
   retentionUntil DateTime?
-  archivedAt    DateTime?
+  archivedAt DateTime?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -159,17 +163,17 @@ model Document {
 model AuditLog {
   id String @id @default(uuid()) @db.Uuid
 
-  organizationId String?      @db.Uuid
-  organization   Organization? @relation(fields: [organizationId], references: [id], onDelete: SetNull)
+  organizationId String? @db.Uuid
+  organization Organization? @relation(fields: [organizationId], references: [id], onDelete: SetNull)
 
   userId String? @db.Uuid
-  user   User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
 
   operation Operation
   entityType String
-  entityId   String?
-  details    Json?
-  ipAddress  String?
+  entityId String?
+  details Json?
+  ipAddress String?
 
   createdAt DateTime @default(now())
 

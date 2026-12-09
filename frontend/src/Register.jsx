@@ -32,6 +32,11 @@ export default function Register() {
     try {
       const { data } = await api.post('/auth/register', form);
       setMessage(data.message);
+      await api.post('/auth/login', { email: form.email, password: form.password }).then(({ data: s }) => {
+        localStorage.setItem('archivage_token', s.token);
+        localStorage.setItem('archivage_user', JSON.stringify(s.user));
+        window.location.href = '/';
+      });
       setForm({
         firstName: '',
         lastName: '',
@@ -132,7 +137,7 @@ export default function Register() {
 
           <small className="secure-note">
             <ShieldCheck size={15} />
-            Votre accès dépend de la validation de votre organisation.
+            Le code vous rattache à votre organisation.
           </small>
 
           <p>

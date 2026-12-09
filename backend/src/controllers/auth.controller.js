@@ -91,15 +91,6 @@ export async function register(req, res) {
     throw new AppError(409, 'Cette adresse e-mail possède déjà un compte.');
   }
 
-  const member = await prisma.organizationMember.findUnique({
-    where: {
-      organizationId_email: {
-        organizationId: organization.id,
-        email,
-      },
-    },
-  });
-
   const passwordHash = await bcrypt.hash(data.password, 12);
 
   const user = await prisma.user.create({
@@ -110,8 +101,8 @@ export async function register(req, res) {
       firstName: data.firstName,
       lastName: data.lastName,
       role: 'LECTEUR',
-      registrationStatus: member ? 'APPROVED' : 'PENDING',
-      isActive: Boolean(member),
+      registrationStatus: 'APPROVED',
+      isActive: true,
     },
     select: {
       id: true,
@@ -125,19 +116,10 @@ export async function register(req, res) {
     },
   });
 
-  await audit(
-    req,
-    'CREATE_USER',
-    'User',
-    user.id
-  );
+  req.user = { id: user.id, organizationId: user.organizationId };
+  await audit(req, 'CREATE_USER', 'User', user.id);
 
-  res.status(201).json({
-    message: member
-      ? 'Compte créé et activé avec succès.'
-      : 'Demande envoyée. Votre compte attend la validation de l’administrateur.',
-    user,
-  });
+  res.status(201).json({ message: 'Compte créé avec succès.', user });
 }
 
 // PROFIL

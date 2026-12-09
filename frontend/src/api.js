@@ -19,7 +19,7 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response?.status === 401) {
+    if (error.response?.status === 401 && !error.config.url.startsWith('/auth/login')) {
       localStorage.removeItem('archivage_token');
       localStorage.removeItem('archivage_user');
 
@@ -34,6 +34,7 @@ api.interceptors.response.use(
 
 // Récupérer un message d'erreur lisible
 export const errorMessage = (error) =>
-  error.response?.data?.error?.message ||
+  error.response?.data?.details?.map((d) => `${d.path.join('.')} : ${d.message}`).join(' · ') ||
+  error.response?.data?.error ||
   error.response?.data?.message ||
   'Une erreur est survenue.';
