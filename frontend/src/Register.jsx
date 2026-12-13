@@ -56,7 +56,7 @@ export default function Register() {
       <div className="login-art">
         <div className="login-brand">
           <div className="brand-icon"><BookOpen /></div>
-          <b>archivia</b>
+          <b>archiDoc</b>
         </div>
 
         <div className="art-copy">
