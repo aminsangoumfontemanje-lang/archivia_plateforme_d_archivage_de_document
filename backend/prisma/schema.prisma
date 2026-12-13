@@ -54,6 +54,7 @@ enum Operation {
   PUBLISH
   CLASSIFY
   UPDATE_ORGANIZATION
+  VERIFY_INTEGRITY
 }
 
 model Organization {
