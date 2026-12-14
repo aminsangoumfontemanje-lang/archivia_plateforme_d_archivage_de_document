@@ -9,6 +9,7 @@
     "prisma:generate": "prisma generate",
     "db:migrate": "prisma migrate deploy",
     "db:seed": "node prisma/seed.js",
+    "lan-info": "node scripts/lan-info.js",
     "test": "node --test"
   },
   "dependencies": {

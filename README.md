@@ -31,6 +31,10 @@ Application full-stack de démonstration professionnelle : React/Vite, Express (
 
 Le seed crée une organisation et un administrateur de démonstration à partir des variables `SEED_ADMIN_EMAIL` et `SEED_ADMIN_PASSWORD`. Aucun mot de passe par défaut n'est intégré : renseigner ces variables dans `backend/.env` avant `npm run db:seed`. Le compte doit changer son mot de passe après connexion dans un déploiement réel.
 
+Pour créer le compte superadmin, lancez facultativement `node prisma/superadmin.js` depuis `backend/` après les migrations; le script demande l'adresse e-mail et le mot de passe et ne définit aucun identifiant par défaut.
+
+La connexion utilise PostgreSQL : sans serveur PostgreSQL démarré, base créée, migrations appliquées et comptes initialisés, aucun compte ne peut se connecter. Après le seed, connectez-vous avec les valeurs `SEED_ADMIN_EMAIL` et `SEED_ADMIN_PASSWORD`.
+
 ## Prisma 7
 Le projet utilise `prisma.config.ts` pour la chaîne de connexion, le générateur `prisma-client` avec sortie dédiée, et `@prisma/adapter-pg` pour le runtime. Il ne mélange pas les anciennes configurations Prisma 6. La migration SQL initiale est dans `prisma/migrations/20261130000000_init/migration.sql`.
 
@@ -65,7 +69,9 @@ Toutes les routes sont préfixées par `/api` ; sauf `/health` et `/auth/login`,
 | POST | `/auth/login` | Connexion `{email,password}` |
 | GET | `/auth/me` | Profil connecté |
 | GET | `/dashboard` | Statistiques de l'organisation |
-| GET/POST | `/organizations` | ADMIN_PLATEFORME : lister/créer |
+| GET/POST | `/organizations` | ADMIN_PLATEFORME : lister (avec le nombre d'utilisateurs)/créer |
+| PATCH | `/organizations/:id` | ADMIN_PLATEFORME : modifier le nom, l'identifiant URL ou l'état actif |
+| POST | `/organizations/:id/code` | ADMIN_PLATEFORME : générer un nouveau code d'invitation |
 | GET/POST | `/users` | Admin organisation : lister/créer |
 | PATCH/DELETE | `/users/:id` | Admin organisation : modifier/désactiver |
 | GET/POST | `/categories` | Lire/créer les catégories |

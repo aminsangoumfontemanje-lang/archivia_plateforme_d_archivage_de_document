@@ -69,7 +69,7 @@ try {
     }
   });
 
-  console.log('Compte initial prêt : ${email}. Le mot de passe provient uniquement de .env.');
+  console.log(`Compte initial prêt : ${email}. Le mot de passe provient uniquement de .env.`);
 } finally {
   await prisma.$disconnect();
 }

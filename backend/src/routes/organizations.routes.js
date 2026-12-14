@@ -15,6 +15,7 @@ r.use(authenticate, allow('ADMIN_PLATEFORME'));
 // Lister les organisations
 r.get('/', asyncHandler(async (req, res) => {
   const organizations = await prisma.organization.findMany({
+    include: { _count: { select: { users: true } } },
     orderBy: { createdAt: 'desc' },
   });
 
@@ -63,10 +64,14 @@ r.post('/:id/code', asyncHandler(async (req, res) => {
   res.json(organization);
 }));
 
-// Activer ou désactiver une organisation
+// Modifier une organisation
 r.patch('/:id', asyncHandler(async (req, res) => {
   const data = z.object({
-    isActive: z.boolean(),
+    name: z.string().trim().min(2).optional(),
+    slug: z.string().regex(/^[a-z0-9-]+$/).optional(),
+    isActive: z.boolean().optional(),
+  }).refine((fields) => Object.keys(fields).length > 0, {
+    message: 'Au moins un champ doit être fourni.',
   }).parse(req.body);
 
   const organization = await prisma.organization.update({
@@ -74,6 +79,7 @@ r.patch('/:id', asyncHandler(async (req, res) => {
     data,
   });
 
+  await audit(req, 'UPDATE_ORGANIZATION', 'Organization', organization.id);
   res.json(organization);
 }));
 

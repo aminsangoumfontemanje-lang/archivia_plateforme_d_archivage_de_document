@@ -56,7 +56,7 @@ export default function Register() {
       <div className="login-art">
         <div className="login-brand">
           <div className="brand-icon"><BookOpen /></div>
-          <b>archivia</b>
+          <b>ArchiDocs</b>
         </div>
 
         <div className="art-copy">
@@ -146,7 +146,7 @@ export default function Register() {
         </form>
 
         <div className="login-copyright">
-          © 2026 Archivia · Plateforme d'archivage électronique
+          © 2026 ArchiDocs · Plateforme d'archivage électronique
         </div>
       </div>
     </div>
