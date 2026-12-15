@@ -73,6 +73,7 @@ Toutes les routes sont préfixées par `/api` ; sauf `/health` et `/auth/login`,
 | GET/POST | `/documents` | Lister/rechercher/déposer (`multipart/form-data`, champ `file`) |
 | POST | `/documents/classify` | Suggérer une catégorie à partir du nom et du type MIME (`{fileName,mimeType}`) |
 | GET | `/documents/:id/file` | Prévisualiser/télécharger via `?download=1` |
+| GET | `/documents/:id/integrity` | ARCHIVISTE / ADMIN_ORGANISATION : vérifier le SHA-256 (`OK`, `ALTERED`, `MISSING`) |
 | PATCH | `/documents/:id/archive` | Archiver |
 | PATCH | `/documents/:id/restore` | Restaurer |
 | DELETE | `/documents/:id` | Suppression logique |
@@ -81,3 +82,12 @@ Toutes les routes sont préfixées par `/api` ; sauf `/health` et `/auth/login`,
 | GET | `/notifications` | Alertes de conservation |
 
 Les listes acceptent `q`, `categoryId`, `status`, `page`, `limit`. Les réponses d'erreur suivent `{error, details?}`.
+
+
+## Documentation complémentaire
+- [API Documents et intégrité](docs/API_DOCUMENTS.md)
+- [Guide d'installation](docs/GUIDE_INSTALLATION.md)
+- [Guide utilisateur](docs/GUIDE_UTILISATEUR.md)
+- [Guide de tests](docs/GUIDE_TESTS.md)
+- [Guide d'exploitation](docs/GUIDE_EXPLOITATION.md)
+- [Collection Postman](docs/postman/ArchiDoc.postman_collection.json)
