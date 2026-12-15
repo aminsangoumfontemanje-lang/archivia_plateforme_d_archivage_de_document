@@ -18,8 +18,19 @@ const app = express();
 app.use(helmet());
 
 // Configuration CORS
+const allowedOrigins = [
+    'http://localhost:5173',
+    'https://archivia-plateforme-d-archivage-de-one.vercel.app'
+];
+
 app.use(cors({
-    origin: process.env.FRONTEND_URL || 'http://localhost:5173'
+    origin: (origin, callback) => {
+        if (!origin || allowedOrigins.includes(origin) || origin === process.env.FRONTEND_URL) {
+            callback(null, true);
+        } else {
+            callback(new Error('Origine non autorisée par CORS.'));
+        }
+    }
 }));
 
 // Lecture des données JSON
