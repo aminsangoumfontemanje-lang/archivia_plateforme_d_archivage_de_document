@@ -13,6 +13,7 @@ import historyRoutes from './routes/history.routes.js';
 import notificationRoutes from './routes/notifications.routes.js';
 
 const app = express();
+app.set('trust proxy', 1);
 
 // Sécurité HTTP
 app.use(helmet());
